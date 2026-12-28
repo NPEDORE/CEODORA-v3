@@ -1,0 +1,8 @@
+{
+  "appId": "com.ceodora.invest19ai",
+  "appName": "CEODORA",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

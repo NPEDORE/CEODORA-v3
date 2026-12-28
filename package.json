@@ -1,0 +1,38 @@
+{
+  "name": "ceodora-v3",
+  "version": "3.3.0",
+  "description": "CEODORA v3.3 — Văn phòng 3D 19 AI Agent (Android APK & Windows EXE)",
+  "private": true,
+  "main": "electron/main.js",
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "build:exe": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.ceodora.invest19ai",
+    "productName": "CEODORA",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "www/**/*",
+      "electron/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "artifactName": "CEODORA-v3.3-Portable.exe",
+      "icon": "assets/icons/icon-512.png"
+    }
+  }
+}

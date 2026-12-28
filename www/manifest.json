@@ -1,0 +1,18 @@
+{
+  "name": "CEODORA v2.0 — Hệ sinh thái 19 AI Agent",
+  "short_name": "CEODORA",
+  "description": "Hệ thống Quản trị Đầu tư, Văn phòng Công ty Thu nhỏ & Phòng Họp 19 AI Agent.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

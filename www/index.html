@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CEODORA">
+  <meta name="description" content="CEODORA v3.1 — Văn phòng 3D thực tế 19 AI Agent, Chế độ Ca Đêm tiết kiệm API.">
+  <title>CEODORA v3.3 — Văn phòng 3D 19 AI Agent</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <!-- Apache ECharts 5 (free MIT engine) & Three.js r152 WebGL 3D -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <button type="button" class="brand-btn" data-action="switch-tab" data-tab="overview" aria-label="CEODORA Trang chủ">
+          <img src="./icon.svg" alt="" class="brand-logo">
+          <span style="text-align:left">
+            <span class="brand-title">CEODORA <span class="brand-ver">v3.3</span></span>
+            <span class="brand-sub">Hệ sinh thái 19 AI Agent</span>
+          </span>
+        </button>
+
+        <button type="button" class="search-trigger" data-action="open-search" aria-label="Tìm mã cổ phiếu">
+          <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="search-trigger-text">Tìm 213 mã cổ phiếu (FPT, VCB, HPG...)</span>
+          <span class="kbd-pill">Ctrl K</span>
+        </button>
+
+        <div class="clock-pill" id="live-clock" title="Đồng hồ thực tế &amp; Trạng thái phiên HOSE/HNX">
+          <span>🕒</span>
+          <span class="clock-time" id="clock-time">--:--:--</span>
+          <span class="clock-date" id="clock-date">--/--</span>
+          <span class="clock-mkt off" id="clock-mkt">Ngoài giờ</span>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" data-action="open-mobile-test" title="Mở bảng Test giao diện Mobile" aria-label="Test Mobile">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+          </button>
+          <button type="button" class="icon-btn" data-action="open-notifs" title="Thông báo trình Chủ tịch" aria-label="Thông báo">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="bell-dot hidden" id="bell-count">0</span>
+          </button>
+          <button type="button" class="icon-btn" data-action="toggle-theme" id="btn-theme" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi giao diện">
+            <span id="theme-icon">🌙</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== TAB 1: TỔNG QUAN + HỆ SINH THÁI ==================== -->
+    <section class="tab-panel active" id="panel-overview">
+      <div class="stack">
+        <div class="grid-kpi" id="overview-kpis"></div>
+
+        <!-- Living Miniature Company HQ -->
+        <div class="hq-card">
+          <div class="hq-toolbar">
+            <div class="hq-title-group">
+              <span class="live-dot"></span>
+              <div>
+                <h2 class="hq-title">Văn phòng 3D CEODORA — Mặt cắt Nội thất Thực tế</h2>
+                <p class="hq-sub">Ngồi đúng ghế làm việc • Lối đi theo hành lang không xuyên bàn • Giải lao: 10:15 • 12:00 • 15:15 • Gặp nhau tự trò chuyện</p>
+              </div>
+            </div>
+            <div class="btn-row">
+              <select class="select" id="hq-mode-select" style="width:auto;padding:6px 10px;font-size:12px" aria-label="Chế độ họp">
+                <option value="A">Chế độ A (11 vai trò)</option>
+                <option value="B">Chế độ B (16 vai trò)</option>
+                <option value="C">Chế độ C (19 vai trò)</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" data-action="hq-summon-meeting">📣 Triệu tập Họp</button>
+              <button type="button" class="btn btn-sm" data-action="hq-toggle-break" id="btn-hq-break">☕ Giờ giải lao</button>
+              <button type="button" class="btn btn-sm" data-action="toggle-theme" id="btn-office-shift">🌙 Bật Ca đêm (Tiết kiệm API)</button>
+              <button type="button" class="btn btn-sm" data-action="hq-toggle-labels" id="btn-hq-labels">🏷 Ẩn nhãn</button>
+              <button type="button" class="btn btn-sm" data-action="hq-reset-cam">↺ Góc chuẩn</button>
+              <button type="button" class="btn btn-sm" data-action="hq-toggle-pause" id="btn-hq-pause">⏸ Tạm dừng</button>
+            </div>
+          </div>
+
+          <div class="hq-banner" id="hq-banner">
+            <span class="live-dot"></span>
+            <span id="hq-banner-text">Đang khởi tạo văn phòng 3D CEODORA...</span>
+          </div>
+
+          <div class="hq-stage">
+            <div id="hq-3d-wrap" class="hq3d-wrap" aria-label="Văn phòng 3D tương tác 19 AI Agent"></div>
+            <div class="hq-inspector hidden" id="hq-inspector"></div>
+          </div>
+
+          <div class="hq-footer">
+            <div class="hq-legend">
+              <span class="hq-legend-item"><span class="hq-legend-dot" style="background:#b45309"></span>Chủ tịch</span>
+              <span class="hq-legend-item"><span class="hq-legend-dot" style="background:#4f46e5"></span>Phòng Họp</span>
+              <span class="hq-legend-item"><span class="hq-legend-dot" style="background:#d97706"></span>Thư Ký</span>
+              <span class="hq-legend-item"><span class="hq-legend-dot" style="background:#0284c7"></span>Dữ liệu Google</span>
+              <span class="hq-legend-item"><span class="hq-legend-dot" style="background:#e11d48"></span>Phân tích &amp; Veto</span>
+              <span class="hq-legend-item"><span class="hq-legend-dot" style="background:#059669"></span>Vốn &amp; Kế toán</span>
+              <span class="hq-legend-item">🐶 Bơ • 🐱 Cam • 🐱 Miu • 🐠 Bể cá</span>
+              <span class="hq-legend-item">🚪 Cửa kính ra vào</span>
+            </div>
+            <span class="muted-xs">Khi bật <strong>Ca đêm</strong>, 14 nhân viên tự <strong>mở cửa kính ra ngoài</strong> — giữ <strong>5/19 trực</strong> tiết kiệm API</span>
+          </div>
+        </div>
+
+        <!-- Watchlist Quick Bar -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:8px">
+            <h3 class="section-title">⭐ Danh mục Theo dõi (Watchlist)</h3>
+            <button type="button" class="btn btn-sm" data-action="open-search">+ Thêm mã</button>
+          </div>
+          <div class="chip-wrap" id="overview-watchlist"></div>
+        </div>
+
+        <!-- Analytics + Latest News -->
+        <div class="grid-2-asym">
+          <div class="card card-hover">
+            <div class="section-head">
+              <h3 class="section-title">Phân bổ Vốn theo tỷ trọng</h3>
+              <span class="badge b-accent">Tính toán trực tiếp</span>
+            </div>
+            <div class="chart-box" id="chart-ov-alloc"></div>
+          </div>
+          <div class="card card-hover">
+            <div class="section-head">
+              <h3 class="section-title">Diễn biến mới nhất</h3>
+              <button type="button" class="btn btn-sm" data-action="switch-tab" data-tab="news">Xem tất cả →</button>
+            </div>
+            <div id="overview-news-preview"></div>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <strong>Miễn trừ trách nhiệm tài chính:</strong> CEODORA là hệ thống quản trị &amp; phân tích đầu tư bằng 19 AI Agent phục vụ nghiên cứu, không phải khuyến nghị mua/bán được cấp phép. Ứng dụng không tạo tin tức giả hay báo cáo giả — kết quả AI chỉ được sinh khi bạn đã cấu hình API Key thực tế.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PHÒNG HỌP ==================== -->
+    <section class="tab-panel" id="panel-meeting">
+      <div class="stack">
+        <div class="card">
+          <div class="section-head" style="margin-bottom:8px">
+            <div>
+              <h2 class="section-title">💬 Phòng Họp Hội đồng 19 AI Agent</h2>
+              <p class="muted" style="margin:2px 0 0">Chat hoặc nói giọng nói — nhân viên trong phòng sẽ suy nghĩ và xuất báo cáo kèm biểu đồ.</p>
+            </div>
+            <div class="btn-row">
+              <span class="badge b-accent" id="mtg-mode-badge">Chế độ A • 11 vai trò</span>
+              <button type="button" class="btn btn-sm" data-action="switch-tab" data-tab="overview">← Xem văn phòng</button>
+              <button type="button" class="btn btn-sm btn-warn" data-action="mtg-end-return">Tan họp</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <div class="chip-wrap" id="mtg-mode-chips"></div>
+            <div style="margin-left:auto" class="btn-row">
+              <button type="button" class="btn btn-sm" data-action="toggle-tts" id="btn-tts-toggle">🔊 Loa AI: BẬT</button>
+              <button type="button" class="btn btn-sm" data-action="new-session">+ Cuộc họp mới</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="meeting-layout">
+          <div class="card" style="padding:12px">
+            <div class="section-head" style="margin-bottom:8px">
+              <h3 class="section-title" style="font-size:13.5px">Lịch sử cuộc họp</h3>
+            </div>
+            <div class="stack-sm" id="session-list"></div>
+            <div class="divider"></div>
+            <div class="field-label" style="margin-bottom:6px">Gọi nhanh chuyên gia (@):</div>
+            <div class="chip-wrap" id="mention-chips"></div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:10px">
+            <div class="chat-box" id="chat-box"></div>
+            <div class="chip-scroll" id="meeting-prompts">
+              <button type="button" class="chip" data-action="quick-ask" data-q="Báo cáo nhanh cổ phiếu FPT hôm nay kèm biểu đồ đánh giá">📊 Báo cáo FPT + biểu đồ</button>
+              <button type="button" class="chip" data-action="quick-ask" data-q="Phân tích nhóm Ngân hàng (VCB, MBB, ACB) và so sánh triển vọng">🏦 So sánh Ngân hàng</button>
+              <button type="button" class="chip" data-action="quick-ask" data-q="@04 Hoàng Nam kiểm tra rủi ro và Stress Test danh mục hiện tại">🛡️ @04 Kiểm tra rủi ro</button>
+              <button type="button" class="chip" data-action="quick-ask" data-q="@07 Thảo My tổng hợp báo cáo điều hành 8 phần cho VCB">📁 @07 Hồ sơ VCB</button>
+            </div>
+            <div class="chat-composer">
+              <button type="button" class="btn mic-btn" id="btn-mic" data-action="toggle-mic" title="Nói bằng giọng nói Tiếng Việt">🎤</button>
+              <textarea class="textarea" id="chat-input" rows="2" placeholder="Nhập chỉ đạo hoặc bấm micro để nói với các nhân viên trong phòng họp..."></textarea>
+              <button type="button" class="btn btn-primary" id="btn-send-chat" data-action="send-chat" style="min-height:46px">Gửi</button>
+            </div>
+            <div class="muted-xs" id="voice-status">Giọng nói Tiếng Việt (vi-VN) sẵn sàng nếu trình duyệt hỗ trợ.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DIỄN BIẾN GOOGLE ==================== -->
+    <section class="tab-panel" id="panel-news">
+      <div class="stack">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">📰 Dòng thời gian Diễn biến Google</h2>
+              <p class="muted" style="margin:2px 0 0">Tin quan trọng sẽ tự động đi qua Phòng Dữ liệu → Thư Ký (Thảo My) → Văn phòng Chủ tịch &amp; thông báo điện thoại.</p>
+            </div>
+            <div class="btn-row">
+              <select class="select" id="sel-auto-news" data-change="set-auto-news" style="width:auto;padding:6px 10px;font-size:12px">
+                <option value="0">Auto-News: Tắt</option>
+                <option value="15">Tự quét: 15 phút</option>
+                <option value="30">Tự quét: 30 phút</option>
+                <option value="60">Tự quét: 60 phút</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" data-action="fetch-live-news" id="btn-fetch-news">🌐 Quét tin mới từ Google</button>
+            </div>
+          </div>
+          <div class="chip-scroll" id="news-cat-chips"></div>
+          <div class="muted-xs" id="auto-news-status" style="margin-top:8px">Auto-News đang tắt.</div>
+        </div>
+        <div class="feed-list" id="news-feed-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: THƯ KÝ ==================== -->
+    <section class="tab-panel" id="panel-secretary">
+      <div class="stack">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">📁 Bàn Hồ sơ Điều hành — Thảo My</h2>
+              <p class="muted" style="margin:2px 0 0">Tự động gom tin quan trọng và lập báo cáo 8 phần trình Văn phòng Chủ tịch kèm biểu đồ.</p>
+            </div>
+            <span class="badge b-gold">AUTO TRỰC TUYẾN</span>
+          </div>
+          <div class="btn-row" style="align-items:stretch">
+            <input type="text" class="input" id="sec-input" placeholder="Nhập mã hoặc chỉ đạo (VD: FPT đầu tư mảng AI, VCB tăng vốn...)" style="flex:1 1 260px">
+            <button type="button" class="btn btn-primary" data-action="create-dossier" id="btn-create-dossier">Lập Hồ sơ 8 phần</button>
+          </div>
+          <div class="chip-wrap" style="margin-top:8px">
+            <button type="button" class="chip" data-action="sec-quick" data-q="FPT mở rộng đầu tư AI Factory">FPT AI Factory</button>
+            <button type="button" class="chip" data-action="sec-quick" data-q="VCB phương án tăng vốn điều lệ">VCB Tăng vốn</button>
+            <button type="button" class="chip" data-action="sec-quick" data-q="HPG sản lượng HRC &amp; rủi ro chu kỳ">HPG Chu kỳ</button>
+          </div>
+        </div>
+
+        <div class="grid-2-asym">
+          <div class="card" style="padding:12px">
+            <h3 class="section-title" style="font-size:13.5px;margin-bottom:8px">Danh sách Hồ sơ đã trình</h3>
+            <div class="stack-sm" id="dossier-list"></div>
+          </div>
+          <div class="card" id="dossier-detail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TÍNH TOÁN VỐN ==================== -->
+    <section class="tab-panel" id="panel-capital">
+      <div class="stack">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">📊 Máy tính Vốn &amp; Kế toán (17 • 19)</h2>
+              <p class="muted" style="margin:2px 0 0">Tính đúng lô chẵn 100 cp, điểm hòa vốn P_BE sau phí/thuế, kịch bản Bear/Base/Bull &amp; Stress Test theo số liệu bạn nhập.</p>
+            </div>
+            <button type="button" class="btn btn-sm" data-action="reset-capital">Đặt lại mặc định</button>
+          </div>
+          <div class="grid-3">
+            <label class="field"><span class="field-label">Mã cổ phiếu</span><input class="input" id="cap-ticker" value="FPT"></label>
+            <label class="field"><span class="field-label">Tổng vốn nạp (VNĐ)</span><input class="input tabular" id="cap-deposit" type="number" step="5000000" value="200000000"></label>
+            <label class="field"><span class="field-label">Giá dự kiến mua (VNĐ)</span><input class="input tabular" id="cap-price" type="number" step="500" value="100000"></label>
+            <label class="field"><span class="field-label">Tỷ trọng giải ngân (%)</span><input class="input tabular" id="cap-alloc" type="number" min="0" max="100" value="60"></label>
+            <label class="field"><span class="field-label">Cắt lỗ SL (%)</span><input class="input tabular" id="cap-sl" type="number" min="1" max="50" value="7"></label>
+            <label class="field"><span class="field-label">Chốt lời TP (%)</span><input class="input tabular" id="cap-tp" type="number" min="1" max="200" value="15"></label>
+          </div>
+        </div>
+
+        <div class="grid-kpi" id="cap-kpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-head"><h3 class="section-title">Kịch bản Bear / Base / Bull</h3><span class="badge b-muted">[ƯỚC TÍNH]</span></div>
+            <div class="chart-box" id="chart-cap-scenarios"></div>
+          </div>
+          <div class="card">
+            <div class="section-head"><h3 class="section-title">Stress Test Danh mục</h3><span class="badge b-danger">04 HARD VETO</span></div>
+            <div class="chart-box" id="chart-cap-stress"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: 19 AGENT ==================== -->
+    <section class="tab-panel" id="panel-agents">
+      <div class="stack">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">🤖 Studio 19 AI Agent</h2>
+              <p class="muted" style="margin:2px 0 0">Quản lý vai trò, SOP chuyên môn và giọng đọc từng nhân viên trong công ty.</p>
+            </div>
+          </div>
+          <div class="grid-2" style="align-items:center">
+            <div class="chip-wrap" id="agent-tier-chips"></div>
+            <input type="text" class="input" id="agent-search" placeholder="Tìm tên hoặc nhiệm vụ (VD: Veto, BCTC, Thuế...)">
+          </div>
+        </div>
+        <div class="grid-3" id="agents-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: CÀI ĐẶT & QUOTA % ==================== -->
+    <section class="tab-panel" id="panel-settings">
+      <div class="stack">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">⚙️ Trung tâm Kết nối API &amp; Hạn mức % còn lại</h2>
+              <p class="muted" style="margin:2px 0 0">Theo dõi chi tiết lượng sử dụng &amp; % quota còn lại của mọi dịch vụ liên kết trong ứng dụng.</p>
+            </div>
+            <button type="button" class="btn btn-sm" data-action="reset-daily-usage">Đặt lại thống kê ngày</button>
+          </div>
+          <div class="disclaimer" style="margin-bottom:12px">
+            <strong>Minh bạch kỹ thuật:</strong> Trình duyệt không được phép truy vấn thẳng endpoint billing bí mật của Google/SSI từ phía client. Do đó các thanh <strong>% còn lại</strong> dùng <strong>[ƯỚC TÍNH cục bộ]</strong> dựa trên hạn mức bạn cấu hình và số token thực trả về từ <code>usageMetadata</code> sau mỗi lần gọi API.
+          </div>
+          <div class="chart-box-sm" id="chart-quota-overview"></div>
+        </div>
+
+        <!-- Detailed per-API quota cards with radial % rings -->
+        <div class="quota-grid" id="api-quota-cards"></div>
+
+        <!-- Multi-Provider Free AI APIs & Custom Universal API -->
+        <div class="grid-2">
+          <!-- Gemini -->
+          <div class="card">
+            <div class="section-head">
+              <h3 class="section-title">✨ 1. Google Gemini API (Free 0đ)</h3>
+              <span class="badge b-warn" id="set-key-badge">Chưa kết nối</span>
+            </div>
+            <div class="stack-sm">
+              <label class="field">
+                <span class="field-label">Gemini API Key (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Lấy Free ↗</a>)</span>
+                <input type="password" class="input" id="set-api-key" placeholder="AIzaSy...">
+              </label>
+              <label class="field">
+                <span class="field-label">Model đang sử dụng</span>
+                <input type="text" class="input" id="set-model" value="gemini-4-hydrogen">
+              </label>
+              <div class="chip-wrap" id="model-preset-chips"></div>
+              <div class="btn-row" style="margin-top:6px">
+                <button type="button" class="btn btn-primary btn-sm" data-action="save-api-settings">Lưu</button>
+                <button type="button" class="btn btn-ok btn-sm" data-action="test-api-key" id="btn-test-key">Chạy thử</button>
+                <button type="button" class="btn btn-sm" data-action="toggle-grounding" id="btn-grounding-toggle">Grounding: BẬT</button>
+              </div>
+              <div class="card-flat hidden" id="api-test-result" style="font-size:12px"></div>
+            </div>
+          </div>
+
+          <!-- Groq Free -->
+          <div class="card">
+            <div class="section-head">
+              <h3 class="section-title">⚡ 2. Groq API (Free 0đ, siêu nhanh)</h3>
+              <span class="badge b-muted" id="set-groq-badge">Chưa nhập</span>
+            </div>
+            <div class="stack-sm">
+              <label class="field">
+                <span class="field-label">Groq API Key (<a href="https://console.groq.com/keys" target="_blank" rel="noopener">Lấy Free ↗</a>)</span>
+                <input type="password" class="input" id="set-groq-key" placeholder="gsk_...">
+              </label>
+              <label class="field">
+                <span class="field-label">Model Groq</span>
+                <input type="text" class="input" id="set-groq-model" value="llama-3.3-70b-versatile">
+              </label>
+              <div class="btn-row" style="margin-top:6px">
+                <button type="button" class="btn btn-primary btn-sm" data-action="save-groq">Lưu Groq</button>
+                <button type="button" class="btn btn-ok btn-sm" data-action="test-groq" id="btn-test-groq">Chạy thử Groq</button>
+              </div>
+              <div class="card-flat hidden" id="groq-test-result" style="font-size:12px"></div>
+            </div>
+          </div>
+
+          <!-- OpenRouter Free -->
+          <div class="card">
+            <div class="section-head">
+              <h3 class="section-title">🔀 3. OpenRouter (:free Models)</h3>
+              <span class="badge b-muted" id="set-or-badge">Chưa nhập</span>
+            </div>
+            <div class="stack-sm">
+              <label class="field">
+                <span class="field-label">OpenRouter Key (<a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Lấy Free ↗</a>)</span>
+                <input type="password" class="input" id="set-or-key" placeholder="sk-or-v1-...">
+              </label>
+              <label class="field">
+                <span class="field-label">Model (:free)</span>
+                <input type="text" class="input" id="set-or-model" value="meta-llama/llama-3.3-70b-instruct:free">
+              </label>
+              <div class="btn-row" style="margin-top:6px">
+                <button type="button" class="btn btn-primary btn-sm" data-action="save-or">Lưu OpenRouter</button>
+                <button type="button" class="btn btn-ok btn-sm" data-action="test-or" id="btn-test-or">Chạy thử</button>
+              </div>
+              <div class="card-flat hidden" id="or-test-result" style="font-size:12px"></div>
+            </div>
+          </div>
+
+          <!-- Custom Universal API -->
+          <div class="card">
+            <div class="section-head">
+              <h3 class="section-title">🔌 4. API Tùy chỉnh Bất kỳ (Custom)</h3>
+              <span class="badge b-muted" id="set-custom-badge">Chưa bật</span>
+            </div>
+            <div class="stack-sm">
+              <div class="grid-2" style="gap:8px">
+                <label class="field"><span class="field-label">Tên hiển thị</span><input type="text" class="input" id="set-custom-name" placeholder="Ollama / DeepSeek / LM Studio..."></label>
+                <label class="field"><span class="field-label">Model ID</span><input type="text" class="input" id="set-custom-model" placeholder="qwen2.5:7b / deepseek-chat..."></label>
+              </div>
+              <label class="field">
+                <span class="field-label">Endpoint Base URL (chuẩn OpenAI <code>/chat/completions</code>)</span>
+                <input type="text" class="input" id="set-custom-url" placeholder="https://api.example.com/v1/chat/completions">
+              </label>
+              <label class="field">
+                <span class="field-label">API Key (để trống nếu dùng Ollama local)</span>
+                <input type="password" class="input" id="set-custom-key" placeholder="sk-... (tùy chọn)">
+              </label>
+              <div class="btn-row" style="margin-top:6px">
+                <button type="button" class="btn btn-primary btn-sm" data-action="save-custom">Lưu Custom API</button>
+                <button type="button" class="btn btn-ok btn-sm" data-action="test-custom" id="btn-test-custom">Chạy thử</button>
+                <button type="button" class="btn btn-sm" data-action="toggle-custom" id="btn-custom-toggle">Bật: TẮT</button>
+              </div>
+              <div class="card-flat hidden" id="custom-test-result" style="font-size:12px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Priority & Quota Limits -->
+        <div class="card">
+          <div class="section-head">
+            <h3 class="section-title">📏 Ưu tiên Dự phòng &amp; Hạn mức (Quota Limits)</h3>
+            <span class="badge b-accent">Tự động chuyển khi hết lượt / 429</span>
+          </div>
+          <div class="chip-wrap" style="margin-bottom:10px" id="quota-preset-chips"></div>
+          <div class="grid-3" style="gap:10px">
+            <label class="field"><span class="field-label">Gemini RPD (lượt/ngày)</span><input type="number" class="input tabular" id="lim-gemini-rpd" min="1"></label>
+            <label class="field"><span class="field-label">Gemini Token / ngày</span><input type="number" class="input tabular" id="lim-gemini-tok" min="1000" step="10000"></label>
+            <label class="field"><span class="field-label">Grounding / ngày</span><input type="number" class="input tabular" id="lim-grounding-rpd" min="1"></label>
+            <label class="field"><span class="field-label">Groq RPD (lượt/ngày)</span><input type="number" class="input tabular" id="lim-groq-rpd" min="1"></label>
+            <label class="field"><span class="field-label">OpenRouter :free RPD</span><input type="number" class="input tabular" id="lim-or-rpd" min="1"></label>
+            <label class="field"><span class="field-label">Custom API RPD</span><input type="number" class="input tabular" id="lim-custom-rpd" min="1"></label>
+            <label class="field"><span class="field-label">Quét Auto-News / ngày</span><input type="number" class="input tabular" id="lim-news-rpd" min="1"></label>
+          </div>
+          <div class="btn-row" style="margin-top:10px">
+            <button type="button" class="btn btn-primary btn-sm" data-action="save-limits">Áp dụng hạn mức</button>
+          </div>
+        </div>
+
+        <!-- Backup & Danger Zone -->
+        <div class="card">
+          <div class="section-head"><h3 class="section-title">💾 Sao lưu &amp; Quản lý Bộ nhớ</h3></div>
+          <div class="btn-row">
+            <button type="button" class="btn" data-action="export-backup">⬇️ Xuất JSON sao lưu</button>
+            <label class="btn" style="cursor:pointer">⬆️ Nhập JSON<input type="file" accept="application/json" id="import-backup-input" hidden></label>
+            <button type="button" class="btn btn-warn" data-action="cleanup-storage">Dọn bớt log cũ</button>
+            <button type="button" class="btn btn-danger" data-action="factory-reset">Khôi phục gốc</button>
+          </div>
+          <div class="muted-xs" id="storage-summary" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Stock Search Modal -->
+  <div class="overlay hidden" id="modal-search">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>🔍 Tìm 213 Mã Cổ phiếu Việt Nam</strong>
+        <button type="button" class="icon-btn" data-action="close-modal" data-modal="modal-search">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" class="input" id="search-input" placeholder="Gõ mã hoặc tên doanh nghiệp (VD: FPT, Ngân hàng, Hòa Phát...)" style="margin-bottom:10px">
+        <div id="search-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Center Modal -->
+  <div class="overlay hidden" id="modal-notifs">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>🔔 Hộp thư Thông báo Chủ tịch</strong>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" data-action="clear-notifs">Xóa tất cả</button>
+          <button type="button" class="icon-btn" data-action="close-modal" data-modal="modal-notifs">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" id="notifs-list"></div>
+    </div>
+  </div>
+
+  <!-- Agent SOP Edit Modal -->
+  <div class="overlay hidden" id="modal-sop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="sop-modal-title">Chỉnh SOP Agent</strong>
+        <button type="button" class="icon-btn" data-action="close-modal" data-modal="modal-sop">✕</button>
+      </div>
+      <div class="modal-body stack-sm">
+        <label class="field"><span class="field-label">Quy trình SOP</span><textarea class="textarea" id="sop-textarea" rows="5"></textarea></label>
+        <div class="grid-2">
+          <label class="field"><span class="field-label">Cao độ giọng (Pitch)</span><input type="range" id="sop-pitch" min="0.7" max="1.4" step="0.02"></label>
+          <label class="field"><span class="field-label">Tốc độ đọc (Rate)</span><input type="range" id="sop-rate" min="0.8" max="1.3" step="0.02"></label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-action="test-sop-voice">🔊 Nghe thử</button>
+        <button type="button" class="btn btn-primary" data-action="save-sop">Lưu SOP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Test Preview Modal -->
+  <div class="overlay hidden" id="modal-mobile-test">
+    <div class="mobile-test-card">
+      <div class="modal-head">
+        <strong>📱 Bảng Test Giao diện Mobile (Live Preview)</strong>
+        <div class="btn-row">
+          <button type="button" class="chip active" data-action="set-phone-size" data-w="390" data-h="760">iPhone (390px)</button>
+          <button type="button" class="chip" data-action="set-phone-size" data-w="360" data-h="720">Android (360px)</button>
+          <button type="button" class="chip" data-action="set-phone-size" data-w="430" data-h="780">Pro Max (430px)</button>
+          <button type="button" class="btn btn-sm" data-action="rotate-phone">🔄 Xoay</button>
+          <button type="button" class="icon-btn" data-action="close-modal" data-modal="modal-mobile-test">✕</button>
+        </div>
+      </div>
+      <div class="mobile-stage">
+        <div class="phone-bezel">
+          <div class="phone-notch" id="phone-notch"></div>
+          <iframe id="phone-iframe" class="phone-iframe" title="CEODORA Mobile Preview"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <!-- Signature Floating Curved-Notch Bottom Dock -->
+  <nav class="dock-wrap" aria-label="Điều hướng chính">
+    <div class="dock-shell">
+      <svg class="dock-cradle" viewBox="0 0 112 36" aria-hidden="true">
+        <path d="M0,36 C16,36 22,12 34,5 C44,-1 68,-1 78,5 C90,12 96,36 112,36 Z"/>
+      </svg>
+
+      <div class="dock-group">
+        <button type="button" class="dock-btn nav-tab active" data-action="switch-tab" data-tab="overview" data-label="Trang chủ HQ" aria-label="Tổng quan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        </button>
+        <button type="button" class="dock-btn nav-tab" data-action="switch-tab" data-tab="news" data-label="Tin Google" aria-label="Tin Google">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M10 6h8M10 10h8M10 14h4"/></svg>
+          <span class="tab-badge hidden" id="badge-news">0</span>
+        </button>
+        <button type="button" class="dock-btn nav-tab" data-action="switch-tab" data-tab="secretary" data-label="Thư Ký &amp; Hồ sơ" aria-label="Thư Ký">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="7" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
+          <span class="tab-badge hidden" id="badge-dossiers">0</span>
+        </button>
+      </div>
+
+      <div class="dock-spacer"></div>
+
+      <button type="button" class="dock-center nav-tab" data-action="switch-tab" data-tab="meeting" data-label="Phòng Họp AI" aria-label="Phòng Họp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M10 9h4"/></svg>
+      </button>
+
+      <div class="dock-group">
+        <button type="button" class="dock-btn nav-tab" data-action="switch-tab" data-tab="capital" data-label="Tính toán Vốn" aria-label="Tính toán Vốn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg>
+        </button>
+        <button type="button" class="dock-btn nav-tab" data-action="switch-tab" data-tab="agents" data-label="19 AI Agent" aria-label="19 Agent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </button>
+        <button type="button" class="dock-btn nav-tab" data-action="switch-tab" data-tab="settings" data-label="Cài đặt &amp; API" aria-label="Cài đặt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="dock-indicator" aria-hidden="true"></div>
+  </nav>
+
+  <script src="./data.js"></script>
+  <script src="./charts.js"></script>
+  <script src="./office3d.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

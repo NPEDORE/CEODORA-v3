@@ -1,0 +1,56 @@
+name: Build CEODORA Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify www/index.html exists
+        run: |
+          if [ ! -f "www/index.html" ]; then
+            echo "::error::Missing www/index.html!"
+            exit 1
+          fi
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Install Capacitor deps and generate Android project
+        run: |
+          npm install
+          npx cap add android
+          python3 scripts/patch_android.py
+          npx cap sync android
+
+      - name: Build Debug APK with Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload CEODORA Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CEODORA-v3.3-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
