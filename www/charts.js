@@ -144,7 +144,7 @@
     ch.setOption({
       animationDuration: 800,
       animationEasing: 'cubicOut',
-      grid: { top: 32, right: 20, bottom: 34, left: 60 },
+      grid: { top: 32, right: 16, bottom: 34, left: (el.clientWidth < 420 ? 44 : 60) },
       tooltip: baseTooltip(pal, function (p) {
         const diff = p.value - deposit;
         const sign = diff >= 0 ? '+' : '';
@@ -202,7 +202,7 @@
     if (!ch) return;
     ch.setOption({
       animationDuration: 750,
-      grid: { top: 24, right: 16, bottom: 28, left: 56 },
+      grid: { top: 24, right: 16, bottom: 28, left: (el.clientWidth < 420 ? 44 : 56) },
       tooltip: baseTooltip(pal, function (p) {
         return '<strong>Kịch bản ' + p.name + '</strong><br/>Mức sụt giảm ước tính: <span style="color:#e11d48">' + fmtM(p.value) + '</span>';
       }),
@@ -322,6 +322,25 @@
   function renderQuotaOverviewChart(elId, items) {
     const el = document.getElementById(elId);
     if (!el) return;
+    const width = el.clientWidth || window.innerWidth;
+    // On mobile / narrow viewports, render crisp full-width CSS bars (zero overlapping axis text!)
+    if (width < 520) {
+      if (instances[elId]) { try { instances[elId].dispose(); } catch (e) {} delete instances[elId]; }
+      el.style.height = 'auto';
+      el.innerHTML = '<div class="m-quota-list">' + items.map(function (i) {
+        if (!i.connected) {
+          return '<div class="m-quota-item">' +
+            '<div class="m-quota-top"><span class="m-quota-name">' + i.name + '</span><span class="m-quota-val muted">Chưa kết nối</span></div>' +
+            '<div class="m-quota-track"><div class="m-quota-fill" style="width:0%"></div></div></div>';
+        }
+        const col = i.pctRemain > 30 ? '#10b981' : (i.pctRemain > 10 ? '#f59e0b' : '#e11d48');
+        return '<div class="m-quota-item">' +
+          '<div class="m-quota-top"><span class="m-quota-name">' + i.name + '</span><span class="m-quota-val" style="color:' + col + '">' + i.pctRemain + '% còn lại</span></div>' +
+          '<div class="m-quota-track"><div class="m-quota-fill" style="width:' + i.pctRemain + '%;background:' + col + '"></div></div></div>';
+      }).join('') + '</div>';
+      return;
+    }
+    el.style.height = '';
     const ch = getChart(elId);
     const pal = themePalette();
     if (!ch) return;

@@ -33,6 +33,6 @@ jobs:
       - name: Upload CEODORA Windows EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CEODORA-v3.3-Windows-EXE
-          path: dist/CEODORA-v3.3-Portable.exe
+          name: CEODORA-v3.4-Windows-EXE
+          path: dist/CEODORA-v3.4-Portable.exe
           retention-days: 30

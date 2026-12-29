@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#4f46e5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="CEODORA">
-  <meta name="description" content="CEODORA v3.1 — Văn phòng 3D thực tế 19 AI Agent, Chế độ Ca Đêm tiết kiệm API.">
-  <title>CEODORA v3.3 — Văn phòng 3D 19 AI Agent</title>
+  <meta name="description" content="CEODORA v3.4 — Văn phòng 3D thực tế 19 AI Agent, tối ưu di động &amp; Ca Đêm tiết kiệm API.">
+  <title>CEODORA v3.4 — Văn phòng 3D 19 AI Agent</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +25,7 @@
         <button type="button" class="brand-btn" data-action="switch-tab" data-tab="overview" aria-label="CEODORA Trang chủ">
           <img src="./icon.svg" alt="" class="brand-logo">
           <span style="text-align:left">
-            <span class="brand-title">CEODORA <span class="brand-ver">v3.3</span></span>
+            <span class="brand-title">CEODORA <span class="brand-ver">v3.4</span></span>
             <span class="brand-sub">Hệ sinh thái 19 AI Agent</span>
           </span>
         </button>
@@ -44,9 +44,6 @@
         </div>
 
         <div class="header-actions">
-          <button type="button" class="icon-btn" data-action="open-mobile-test" title="Mở bảng Test giao diện Mobile" aria-label="Test Mobile">
-            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
-          </button>
           <button type="button" class="icon-btn" data-action="open-notifs" title="Thông báo trình Chủ tịch" aria-label="Thông báo">
             <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <span class="bell-dot hidden" id="bell-count">0</span>
@@ -240,7 +237,7 @@
             <span class="badge b-gold">AUTO TRỰC TUYẾN</span>
           </div>
           <div class="btn-row" style="align-items:stretch">
-            <input type="text" class="input" id="sec-input" placeholder="Nhập mã hoặc chỉ đạo (VD: FPT đầu tư mảng AI, VCB tăng vốn...)" style="flex:1 1 260px">
+            <input type="text" class="input" id="sec-input" placeholder="Nhập mã hoặc chỉ đạo (VD: FPT, VCB...)" style="flex:1 1 200px">
             <button type="button" class="btn btn-primary" data-action="create-dossier" id="btn-create-dossier">Lập Hồ sơ 8 phần</button>
           </div>
           <div class="chip-wrap" style="margin-top:8px">
@@ -519,28 +516,6 @@
       <div class="modal-foot">
         <button type="button" class="btn" data-action="test-sop-voice">🔊 Nghe thử</button>
         <button type="button" class="btn btn-primary" data-action="save-sop">Lưu SOP</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Mobile Test Preview Modal -->
-  <div class="overlay hidden" id="modal-mobile-test">
-    <div class="mobile-test-card">
-      <div class="modal-head">
-        <strong>📱 Bảng Test Giao diện Mobile (Live Preview)</strong>
-        <div class="btn-row">
-          <button type="button" class="chip active" data-action="set-phone-size" data-w="390" data-h="760">iPhone (390px)</button>
-          <button type="button" class="chip" data-action="set-phone-size" data-w="360" data-h="720">Android (360px)</button>
-          <button type="button" class="chip" data-action="set-phone-size" data-w="430" data-h="780">Pro Max (430px)</button>
-          <button type="button" class="btn btn-sm" data-action="rotate-phone">🔄 Xoay</button>
-          <button type="button" class="icon-btn" data-action="close-modal" data-modal="modal-mobile-test">✕</button>
-        </div>
-      </div>
-      <div class="mobile-stage">
-        <div class="phone-bezel">
-          <div class="phone-notch" id="phone-notch"></div>
-          <iframe id="phone-iframe" class="phone-iframe" title="CEODORA Mobile Preview"></iframe>
-        </div>
       </div>
     </div>
   </div>

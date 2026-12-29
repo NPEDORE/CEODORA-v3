@@ -181,7 +181,7 @@
           agentId: '07',
           agentName: 'Thảo My (Thư ký Điều hành & Hồ sơ)',
           ts: Date.now(),
-          text: 'Chào Chủ tịch! Văn phòng 3D CEODORA v3.0 đã sẵn sàng. Hãy vào tab Cài đặt để thêm ít nhất 1 API Key miễn phí (Google Gemini / Groq / OpenRouter) hoặc API tùy chỉnh, sau đó bạn có thể chat hoặc bấm micro nói trực tiếp trong Phòng Họp. Khi bật chế độ Tối, 14 nhân viên không cần thiết sẽ về khu nghỉ đêm ngủ và chỉ giữ 5/19 nhân viên trực ca đêm để tiết kiệm API.'
+          text: 'Chào Chủ tịch! Văn phòng 3D CEODORA v3.4 đã sẵn sàng. Hãy vào tab Cài đặt để thêm ít nhất 1 API Key miễn phí (Google Gemini / Groq / OpenRouter) hoặc API tùy chỉnh, sau đó bạn có thể chat hoặc bấm micro nói trực tiếp trong Phòng Họp. Khi bật chế độ Tối, 14 nhân viên không cần thiết sẽ mở cửa kính ra ngoài nghỉ và chỉ giữ 5/19 nhân viên trực ca đêm để tiết kiệm API.'
         }]
       }],
       activeSessionId: firstId,
@@ -243,7 +243,6 @@
 
   function isNightShift() { return state.theme === 'dark'; }
 
-  let phoneW = 390, phoneH = 760, phoneLandscape = false;
   function updateLiveClock() {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, '0');
@@ -264,14 +263,6 @@
     }
   }
   setInterval(updateLiveClock, 1000);
-
-  function applyPhoneFrameSize() {
-    const ifr = $('phone-iframe'); if (!ifr) return;
-    const w = phoneLandscape ? Math.min(760, phoneH) : phoneW;
-    const h = phoneLandscape ? phoneW : phoneH;
-    ifr.style.width = w + 'px'; ifr.style.height = h + 'px';
-    if ($('phone-notch')) $('phone-notch').style.display = phoneLandscape ? 'none' : 'block';
-  }
 
   function loadState() {
     try {
@@ -604,9 +595,9 @@
     const activeCount = night ? NIGHT_CREW.length : 19;
 
     $('overview-kpis').innerHTML = [
-      { l: 'Tổng vốn kế hoạch', v: fmtCompactVnd(cap.deposit), s: 'Giải ngân dự kiến ' + cap.allocPct + '%', bg: '#eef2ff', col: '#4f46e5', ic: '💰' },
+      { l: 'Tổng vốn', v: fmtCompactVnd(cap.deposit), s: 'Giải ngân dự kiến ' + cap.allocPct + '%', bg: '#eef2ff', col: '#4f46e5', ic: '💰' },
       { l: 'Ca trực hiện tại', v: activeCount + ' / 19', s: night ? '🌙 Ca đêm tiết kiệm API' : '☀️ Ca ngày đầy đủ', bg: night ? '#1e293b' : '#ecfdf5', col: night ? '#fbbf24' : '#059669', ic: night ? '🌙' : '☀️' },
-      { l: 'Hồ sơ & Tin đã lưu', v: state.dossiers.length + ' / ' + state.news.length, s: 'Báo cáo thật từ API', bg: '#fef3c7', col: '#b45309', ic: '📁' },
+      { l: 'Hồ sơ & Tin', v: state.dossiers.length + ' / ' + state.news.length, s: 'Báo cáo thật từ API', bg: '#fef3c7', col: '#b45309', ic: '📁' },
       { l: 'Quota Gemini', v: geminiPct === null ? '—' : (geminiPct + '%'), s: geminiPct === null ? 'Chưa kết nối API Key' : (snap.items[0].used + '/' + snap.items[0].limit + ' lượt hôm nay'), bg: geminiPct === null ? 'var(--surface-3)' : (geminiPct > 30 ? '#ecfdf5' : '#fff1f2'), col: geminiPct === null ? '#64748b' : (geminiPct > 30 ? '#059669' : '#e11d48'), ic: '⚡' }
     ].map(function (k) {
       return '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">' + k.l + '</span><span class="kpi-icon" style="background:' + k.bg + ';color:' + k.col + '">' + k.ic + '</span></div><div class="kpi-value tabular">' + escHtml(k.v) + '</div><div class="kpi-sub">' + escHtml(k.s) + '</div></div>';
@@ -940,22 +931,6 @@
       return;
     }
     if (act === 'open-search') { openModal('modal-search'); renderSearch(''); $('search-input').focus(); return; }
-    if (act === 'open-mobile-test') {
-      openModal('modal-mobile-test');
-      const ifr = $('phone-iframe');
-      if (ifr && !ifr.getAttribute('src')) ifr.src = './index.html?mobile=1';
-      applyPhoneFrameSize();
-      return;
-    }
-    if (act === 'set-phone-size') {
-      phoneW = Number(el.getAttribute('data-w')) || 390;
-      phoneH = Number(el.getAttribute('data-h')) || 760;
-      phoneLandscape = false;
-      document.querySelectorAll('[data-action="set-phone-size"]').forEach(function (c) { c.classList.toggle('active', c === el); });
-      applyPhoneFrameSize();
-      return;
-    }
-    if (act === 'rotate-phone') { phoneLandscape = !phoneLandscape; applyPhoneFrameSize(); return; }
     if (act === 'open-notifs') { openModal('modal-notifs'); renderNotifs(); return; }
     if (act === 'close-modal') return closeModal(el.getAttribute('data-modal'));
     if (act === 'close-hq-inspector') { $('hq-inspector').classList.add('hidden'); return; }
@@ -1058,6 +1033,8 @@
     if (e.target.id === 'chat-input' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMessage(); }
   });
 
-  loadState(); applyTheme(); updateBadges(); updateLiveClock(); initOffice(); setupAutoNewsTimer(); switchTab(state.activeTab || 'overview');
+  const VALID_TABS = ['overview', 'meeting', 'news', 'secretary', 'capital', 'agents', 'settings'];
+  const hashTab = String(location.hash || '').replace(/^#/, '').trim();
+  loadState(); applyTheme(); updateBadges(); updateLiveClock(); initOffice(); setupAutoNewsTimer(); switchTab(VALID_TABS.indexOf(hashTab) >= 0 ? hashTab : (state.activeTab || 'overview'));
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(function () {});
 })();

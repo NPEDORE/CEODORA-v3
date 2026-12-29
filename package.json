@@ -1,7 +1,7 @@
 {
   "name": "ceodora-v3",
-  "version": "3.3.0",
-  "description": "CEODORA v3.3 — Văn phòng 3D 19 AI Agent (Android APK & Windows EXE)",
+  "version": "3.4.0",
+  "description": "CEODORA v3.4 — Văn phòng 3D 19 AI Agent (Mobile Fixed, Android APK & Windows EXE)",
   "private": true,
   "main": "electron/main.js",
   "dependencies": {
@@ -31,7 +31,7 @@
       "target": [
         "portable"
       ],
-      "artifactName": "CEODORA-v3.3-Portable.exe",
+      "artifactName": "CEODORA-v3.4-Portable.exe",
       "icon": "assets/icons/icon-512.png"
     }
   }
